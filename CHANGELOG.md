@@ -1,5 +1,9 @@
 # Changelog
 
+- **0.5.3** Settings cards keep their natural height, and the next card fills the available space below the shorter ones.
+- **0.5.2** In the original Pachinko view, align each Ymen button directly under its matching game button and match its width.
+- **0.5.1** Keep the original Pachinko play buttons in place and put Ymen buttons in their own compact row. The cash buttons use the game's styling in both views.
+- **0.5.0** Enable Pachinko cash buttons to spend Ymen on Great ×1, Great ×10, and Equipment ×1 even with matching orbs available. The buttons also appear in Jarvis’s Pachinko orb list.
 - **0.4.5** Close the sliding membership ad that can appear on the homepage after claiming kobans.
 - **0.4.4** Close homepage ads through the game so it can show the next offer, and leave koban offers open.
 - **0.4.3** Keep ad banners hidden when Places of Power shows its list.
