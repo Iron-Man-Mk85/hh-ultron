@@ -1,0 +1,27 @@
+#pachinko_whole .ultron-pachinko-cash {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4em;
+    width: auto;
+    min-height: 2rem;
+    height: auto;
+    padding: 0.25em 0.55em;
+    font: 650 0.85em/1.25 system-ui, sans-serif;
+    white-space: nowrap;
+}
+
+#pachinko_whole .ultron-pachinko-cash > span {
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+}
+
+#jarvis-pachinko-overview .ultron-pachinko-cash {
+    color: #ffe2a3;
+    background: #493720;
+    border: 1px solid #c59649;
+    border-radius: 0.45rem;
+    box-shadow: none;
+}
+
+#pachinko_whole .ultron-pachinko-cash:disabled { opacity: 0.65; }

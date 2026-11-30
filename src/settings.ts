@@ -4,7 +4,7 @@ import css from './settings.css';
 
 const categories = [
     { id: 'ads', label: 'Ads and popups', keys: ['removeADs', 'hidePopups', 'closePopups'] },
-    { id: 'battles', label: 'Battles and rewards', keys: ['autoConfirm', 'spacebarHelp'] },
+    { id: 'battles', label: 'Battles and rewards', keys: ['autoConfirm', 'spacebarHelp', 'pachinkoCash'] },
     { id: 'updates', label: 'Updates', keys: ['updateNotice'] }
 ];
 
