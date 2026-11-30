@@ -68,6 +68,21 @@ function mountCategories(panel: HTMLElement) {
     });
     select(0);
     panel.append(tabList, ...tabs.map(({ page }) => page));
+
+    const { gridAutoRows, columnGap } = getComputedStyle(tabs[0].page);
+    const rowHeight = parseFloat(gridAutoRows);
+    const gap = parseFloat(columnGap);
+    const cardSizes = new ResizeObserver(entries => {
+        for (const { target, borderBoxSize: [{ blockSize }] } of entries) {
+            if (!blockSize) continue;
+            // Reserve enough grid tracks for the card and the space below it.
+            const card = target as HTMLElement;
+            card.style.gridRowEnd = `span ${Math.ceil((blockSize + gap) / rowHeight)}`;
+        }
+    });
+    for (const { page } of tabs) {
+        for (const card of page.children) cardSizes.observe(card, { box: 'border-box' });
+    }
 }
 
 export function injectStyles() {
