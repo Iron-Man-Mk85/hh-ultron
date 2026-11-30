@@ -41,6 +41,7 @@ const options = [
 type CashOption = typeof options[number];
 const cashBusyAttribute = 'data-ultron-pachinko-playing';
 const overviewBusyAttribute = 'data-jarvis-pachinko-playing';
+const overviewSelector = '#jarvis-pachinko-overview:not([hidden]):not([data-open="false"])';
 const compactNumber = new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 2 });
 
 function getPrice(option: CashOption) {
@@ -71,6 +72,7 @@ export class PachinkoCash extends HHModule {
     private style: HTMLStyleElement | null = null;
     private frame = 0;
     private playingRoot: HTMLElement | null = null;
+    private classicRow: HTMLElement | null = null;
     private readonly nativeRequests = new Set<JQuery.jqXHR>();
     private buttons: { option: CashOption; button: HTMLButtonElement; price: HTMLElement }[] = [];
 
@@ -93,6 +95,9 @@ export class PachinkoCash extends HHModule {
         this.style = document.createElement('style');
         this.style.textContent = css;
         document.head.append(this.style);
+        this.classicRow = document.createElement('div');
+        this.classicRow.className = 'ultron-pachinko-cash-row';
+
         this.buttons = options.map(option => {
             const button = document.createElement('button');
             button.type = 'button';
@@ -102,7 +107,7 @@ export class PachinkoCash extends HHModule {
             button.append(`×${option.size} Ymen`, price);
             button.addEventListener('click', e => {
                 e.stopPropagation();
-                const root = button.closest<HTMLElement>('#pachinko_whole');
+                const root = document.querySelector<HTMLElement>('#pachinko_whole');
                 const amount = getPrice(option);
                 if (root && amount !== null && !this.isBusy(root) && this.canAfford(amount)) void this.play(root, option);
             });
@@ -112,13 +117,13 @@ export class PachinkoCash extends HHModule {
         this.observer = new MutationObserver(mutations => {
             if (mutations.some(({ target, addedNodes, removedNodes }) => {
                 const el = target instanceof Element ? target : target.parentElement;
-                return el?.closest('#pachinko_whole, [hero="soft_currency"]') ||
+                return el?.closest('#pachinko_whole, #jarvis-pachinko-overview, [hero="soft_currency"]') ||
                     [...addedNodes, ...removedNodes].some(node => node instanceof Element &&
-                        (node.id === 'pachinko_whole' || node.querySelector('#pachinko_whole')));
+                        (node.matches('#pachinko_whole, #jarvis-pachinko-overview') || node.querySelector('#pachinko_whole, #jarvis-pachinko-overview')));
             })) this.queueSync();
         });
         this.observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true,
-            attributeFilter: ['type-panel', 'data-open', overviewBusyAttribute] });
+            attributeFilter: ['type-panel', 'hidden', 'data-open', overviewBusyAttribute] });
         $(document).on('ajaxSend.ultronPachinko', (_event, xhr, settings: JQuery.AjaxSettings) => {
             if (typeof settings.data !== 'string') return;
             const params = new URLSearchParams(settings.data);
@@ -142,6 +147,8 @@ export class PachinkoCash extends HHModule {
         this.frame = 0;
         this.buttons.forEach(({ button }) => button.remove());
         this.buttons = [];
+        this.classicRow?.remove();
+        this.classicRow = null;
         this.style?.remove();
         this.style = null;
         this.hasRun = false;
@@ -175,15 +182,18 @@ export class PachinkoCash extends HHModule {
 
     private sync() {
         const root = document.querySelector<HTMLElement>('#pachinko_whole');
-        const overview = root?.querySelector('#jarvis-pachinko-overview[data-open="true"]');
+        const overview = document.querySelector(overviewSelector);
         const zone = root?.querySelector('.playing-zone');
         const active = zone?.getAttribute('type-panel');
         const native = zone?.querySelector('#playzone-replace-info > .btns-section');
+        const cashRow = this.classicRow;
+        if (overview || !native || (active !== 'great' && active !== 'equipment')) cashRow?.remove();
+        else if (cashRow && native.nextElementSibling !== cashRow) native.after(cashRow);
 
         for (const { option, button, price } of this.buttons) {
             const amount = getPrice(option);
             const classic = option.machine === active && native &&
-                !(option.legacyId && native.querySelector(`#${option.legacyId}`)) ? native : null;
+                !(option.legacyId && native.querySelector(`#${option.legacyId}`)) ? cashRow : null;
             const host = overview ? overview.querySelector(`[data-jarvis-pachinko-cash="${option.machine}"]`) : classic;
             if (!root || !host || amount === null) {
                 button.remove();

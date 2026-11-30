@@ -1,27 +1,36 @@
-#pachinko_whole .ultron-pachinko-cash {
+#pachinko_whole .ultron-pachinko-cash-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.28rem 0.45rem;
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    margin: 0.25rem 0;
+    padding: 0 0.35rem;
+}
+
+#pachinko_whole .ultron-pachinko-cash-row:empty { display: none; }
+
+#pachinko_whole .ultron-pachinko-cash-row .ultron-pachinko-cash,
+#jarvis-pachinko-overview [data-jarvis-pachinko-cash] .ultron-pachinko-cash {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 0.4em;
-    width: auto;
-    min-height: 2rem;
-    height: auto;
-    padding: 0.25em 0.55em;
-    font: 650 0.85em/1.25 system-ui, sans-serif;
-    white-space: nowrap;
+    gap: 0 0.34rem;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    inline-size: auto;
+    max-inline-size: 100%;
+    min-block-size: 1.55rem;
+    block-size: auto;
+    margin: 0;
+    padding: 0.15rem 0.45rem;
+    font: inherit;
+    font-size: 0.78rem;
+    line-height: 1.2;
+    white-space: normal;
 }
 
-#pachinko_whole .ultron-pachinko-cash > span {
-    font-variant-numeric: tabular-nums;
-    font-weight: 500;
-}
-
-#jarvis-pachinko-overview .ultron-pachinko-cash {
-    color: #ffe2a3;
-    background: #493720;
-    border: 1px solid #c59649;
-    border-radius: 0.45rem;
-    box-shadow: none;
-}
-
-#pachinko_whole .ultron-pachinko-cash:disabled { opacity: 0.65; }
+.ultron-pachinko-cash > span { font-variant-numeric: tabular-nums; }
+.ultron-pachinko-cash:disabled { opacity: 0.65; }
