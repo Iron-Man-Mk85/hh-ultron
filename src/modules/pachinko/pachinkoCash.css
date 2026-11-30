@@ -1,12 +1,10 @@
 #pachinko_whole .ultron-pachinko-cash-row {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.28rem 0.45rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
     box-sizing: border-box;
     max-inline-size: 100%;
     margin: 0.25rem 0;
-    padding: 0 0.35rem;
 }
 
 #pachinko_whole .ultron-pachinko-cash-row:empty { display: none; }
@@ -30,6 +28,13 @@
     font-size: 0.78rem;
     line-height: 1.2;
     white-space: normal;
+}
+
+#pachinko_whole .ultron-pachinko-cash-row .ultron-pachinko-cash {
+    grid-area: 1 / 1;
+    justify-self: left;
+    inline-size: var(--ultron-pachinko-width);
+    margin-left: var(--ultron-pachinko-left);
 }
 
 .ultron-pachinko-cash > span { font-variant-numeric: tabular-nums; }

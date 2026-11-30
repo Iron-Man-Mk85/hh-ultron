@@ -69,6 +69,8 @@ function showRewards(rewards?: RollRewards) {
 
 export class PachinkoCash extends HHModule {
     private observer: MutationObserver | null = null;
+    private resizeObserver: ResizeObserver | null = null;
+    private measuredElements: Element[] = [];
     private style: HTMLStyleElement | null = null;
     private frame = 0;
     private playingRoot: HTMLElement | null = null;
@@ -97,6 +99,7 @@ export class PachinkoCash extends HHModule {
         document.head.append(this.style);
         this.classicRow = document.createElement('div');
         this.classicRow.className = 'ultron-pachinko-cash-row';
+        this.resizeObserver = new ResizeObserver(() => this.queueSync());
 
         this.buttons = options.map(option => {
             const button = document.createElement('button');
@@ -140,6 +143,9 @@ export class PachinkoCash extends HHModule {
     tearDown() {
         this.observer?.disconnect();
         this.observer = null;
+        this.resizeObserver?.disconnect();
+        this.resizeObserver = null;
+        this.measuredElements = [];
         $(document).off('.ultronPachinko');
         this.nativeRequests.clear();
         if (!this.playingRoot) document.removeEventListener('click', this.blockNativePlay, true);
@@ -180,6 +186,13 @@ export class PachinkoCash extends HHModule {
         return !Number.isFinite(balance) || balance >= price;
     }
 
+    private watchLayout(elements: Element[]) {
+        if (elements.length === this.measuredElements.length && elements.every((element, index) => element === this.measuredElements[index])) return;
+        this.measuredElements = elements;
+        this.resizeObserver?.disconnect();
+        for (const element of elements) this.resizeObserver?.observe(element, { box: 'border-box' });
+    }
+
     private sync() {
         const root = document.querySelector<HTMLElement>('#pachinko_whole');
         const overview = document.querySelector(overviewSelector);
@@ -187,14 +200,31 @@ export class PachinkoCash extends HHModule {
         const active = zone?.getAttribute('type-panel');
         const native = zone?.querySelector('#playzone-replace-info > .btns-section');
         const cashRow = this.classicRow;
-        if (overview || !native || (active !== 'great' && active !== 'equipment')) cashRow?.remove();
-        else if (cashRow && native.nextElementSibling !== cashRow) native.after(cashRow);
+        const classic = !overview && !!cashRow && !!native && (active === 'great' || active === 'equipment');
+        const alignment = new Map<string, { left: number; width: number }>();
+        if (classic) {
+            if (native.nextElementSibling !== cashRow) native.after(cashRow);
+            const originals = Array.from(native.querySelectorAll<HTMLButtonElement>('button[orb_name]'));
+            this.watchLayout([native, ...originals]);
+            const row = native.getBoundingClientRect();
+            if (row.width) for (const original of originals) {
+                const rect = original.getBoundingClientRect();
+                if (rect.width) alignment.set(original.getAttribute('orb_name')!, {
+                    left: 100 * (rect.left - row.left) / row.width,
+                    width: 100 * rect.width / row.width
+                });
+            }
+        } else {
+            cashRow?.remove();
+            this.watchLayout([]);
+        }
 
         for (const { option, button, price } of this.buttons) {
             const amount = getPrice(option);
-            const classic = option.machine === active && native &&
+            const placement = alignment.get(option.orb);
+            const classicHost = option.machine === active && native && placement &&
                 !(option.legacyId && native.querySelector(`#${option.legacyId}`)) ? cashRow : null;
-            const host = overview ? overview.querySelector(`[data-jarvis-pachinko-cash="${option.machine}"]`) : classic;
+            const host = overview ? overview.querySelector(`[data-jarvis-pachinko-cash="${option.machine}"]`) : classicHost;
             if (!root || !host || amount === null) {
                 button.remove();
                 continue;
@@ -205,6 +235,10 @@ export class PachinkoCash extends HHModule {
             button.title = `${option.name} ×${option.size} · ${amount.toLocaleString()} Ymen`;
             button.setAttribute('aria-label', button.title);
             button.disabled = this.isBusy(root) || !this.canAfford(amount);
+            if (placement) {
+                button.style.setProperty('--ultron-pachinko-left', `${placement.left}%`);
+                button.style.setProperty('--ultron-pachinko-width', `${placement.width}%`);
+            }
             if (button.parentElement !== host) host.append(button);
         }
     }
