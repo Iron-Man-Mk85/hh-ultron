@@ -1,0 +1,41 @@
+#pachinko_whole .ultron-pachinko-cash-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    margin: 0.25rem 0;
+}
+
+#pachinko_whole .ultron-pachinko-cash-row:empty { display: none; }
+
+#pachinko_whole .ultron-pachinko-cash-row .ultron-pachinko-cash,
+#jarvis-pachinko-overview [data-jarvis-pachinko-cash] .ultron-pachinko-cash {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0 0.34rem;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    inline-size: auto;
+    max-inline-size: 100%;
+    min-block-size: 1.55rem;
+    block-size: auto;
+    margin: 0;
+    padding: 0.15rem 0.45rem;
+    font: inherit;
+    font-size: 0.78rem;
+    line-height: 1.2;
+    white-space: normal;
+}
+
+#pachinko_whole .ultron-pachinko-cash-row .ultron-pachinko-cash {
+    grid-area: 1 / 1;
+    justify-self: left;
+    inline-size: var(--ultron-pachinko-width);
+    margin-left: var(--ultron-pachinko-left);
+}
+
+.ultron-pachinko-cash > span { font-variant-numeric: tabular-nums; }
+.ultron-pachinko-cash:disabled { opacity: 0.65; }

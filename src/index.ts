@@ -6,6 +6,7 @@ import { ClosePopups } from './modules/popups/ClosePopups';
 import { AutoConfirm } from './modules/battles/AutoConfirm';
 import { SpacebarHelp } from './modules/keyboard/SpacebarHelp';
 import { UpdateNotice } from './modules/updates/UpdateNotice';
+import { PachinkoCash } from './modules/pachinko/PachinkoCash';
 
 const removeAds = new RemoveADs();
 removeAds.runFromSavedSettings();
@@ -34,6 +35,7 @@ function runUltron() {
         new ClosePopups(),
         new AutoConfirm(),
         new SpacebarHelp(),
+        new PachinkoCash(),
         new UpdateNotice()
     ]
 
