@@ -35,12 +35,12 @@ export function getAdPlacement() {
 
 export function closeHomeAds() {
     const watch = () => {
+        const keepOpen = '.hard_currency_icn, #crosspromo_show_ad, #sex_friend_crosspromo';
         for (const selector of [
             '#ad_home',
-            '#crosspromo_show_ad',
             '#sliding-popups > #iframe_wrapper:has(> .bottom-container .remove-ads-text)'
         ]) {
-            closeTargetWhenTriggerAvailableInsideContainer(`${selector}:not(:has(.hard_currency_icn))`, {
+            closeTargetWhenTriggerAvailableInsideContainer(`${selector}:not(:has(${keepOpen}))`, {
                 targetSelector: ':scope > close',
                 once: false,
                 timeout: null,

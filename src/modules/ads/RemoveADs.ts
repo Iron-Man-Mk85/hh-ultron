@@ -15,7 +15,7 @@ export class RemoveADs extends HHModule {
             label: settingHelp("Hide ads", "Hide ad placements and stop their embedded players on supported game pages."),
             subSettings: [{
                 key: 'close_home',
-                label: settingHelp("Include homepage ads", "Close homepage ads so the game can show its next offer. Keep ads that offer kobans."),
+                label: settingHelp("Include homepage ads", "Close homepage ads so the game can show its next offer. Keep cross-promotions and ads that offer kobans."),
                 default: false
             }]
         }
